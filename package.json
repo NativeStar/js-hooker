@@ -8,7 +8,18 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "keywords": ["hook", "javascript", "code-injection","browser","esm","aop","injection","patch","debug","hack"],
+  "keywords": [
+    "hook",
+    "javascript",
+    "code-injection",
+    "browser",
+    "esm",
+    "aop",
+    "injection",
+    "patch",
+    "debug",
+    "hack"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -20,7 +20,8 @@ export const OriginObjects = {
         set: Reflect.set,
         defineProperty: Reflect.defineProperty,
         getOwnPropertyDescriptor: Reflect.getOwnPropertyDescriptor,
-        deleteProperty: Reflect.deleteProperty
+        deleteProperty: Reflect.deleteProperty,
+        setPrototypeOf: Reflect.setPrototypeOf,
     },
     Function: {
         toString: Function.prototype.toString,

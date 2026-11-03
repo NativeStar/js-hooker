@@ -118,7 +118,18 @@ export class Hooker extends StaticMethods {
                     //     return OriginObjects.Reflect.apply(this.originObjectReference.Function.bind, this.originObjectReference.Function.toString, [originMethod]);
                     // }
                     return result
-                }
+                },
+                setPrototypeOf: (target, v) => {
+                    if (v != null) {
+                        const originExecutable = this.getOriginExecutable(v);
+                        if (originExecutable && target === originExecutable) {
+                            const rawError = new this.originObjectReference.TypeError("Cyclic __proto__ value");
+                            rawError.stack = filterErrorStack(this.originObjectReference, rawError.stack ?? "");
+                            throw rawError;
+                        }
+                    }
+                    return this.originObjectReference.Reflect.setPrototypeOf(target, v);
+                },
             });
             const originDescriptor = this.originObjectReference.Reflect.getOwnPropertyDescriptor(parent, methodName) ?? {
                 configurable: true,
@@ -254,7 +265,18 @@ export class Hooker extends StaticMethods {
                         return originMethod;
                     }
                     return this.originObjectReference.Reflect.get(target, p);
-                }
+                },
+                setPrototypeOf: (target, v) => {
+                    if (v != null) {
+                        const originExecutable = this.getOriginExecutable(v);
+                        if (originExecutable && target === originExecutable) {
+                            const rawError = new this.originObjectReference.TypeError("Cyclic __proto__ value");
+                            rawError.stack = filterErrorStack(this.originObjectReference, rawError.stack ?? "");
+                            throw rawError;
+                        }
+                    }
+                    return this.originObjectReference.Reflect.setPrototypeOf(target, v);
+                },
             })
             const originDescriptor = this.originObjectReference.Reflect.getOwnPropertyDescriptor(parent, methodName) ?? {
                 configurable: true,
@@ -378,6 +400,17 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.get(target, p);
                 },
+                setPrototypeOf: (target, v) => {
+                    if (v != null) {
+                        const originExecutable = this.getOriginExecutable(v);
+                        if (originExecutable && target === originExecutable) {
+                            const rawError = new this.originObjectReference.TypeError("Cyclic __proto__ value");
+                            rawError.stack = filterErrorStack(this.originObjectReference, rawError.stack ?? "");
+                            throw rawError;
+                        }
+                    }
+                    return this.originObjectReference.Reflect.setPrototypeOf(target, v);
+                },
             });
         }
         if (originSetter) {
@@ -430,6 +463,17 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.get(target, p);
                 },
+                setPrototypeOf: (target, v) => {
+                    if (v != null) {
+                        const originExecutable = this.getOriginExecutable(v);
+                        if (originExecutable && target === originExecutable) {
+                            const rawError = new this.originObjectReference.TypeError("Cyclic __proto__ value");
+                            rawError.stack = filterErrorStack(this.originObjectReference, rawError.stack ?? "");
+                            throw rawError;
+                        }
+                    }
+                    return this.originObjectReference.Reflect.setPrototypeOf(target, v);
+                },
             });
         }
         const hookDefineResult = this.originObjectReference.Reflect.defineProperty(parent, target, {
@@ -459,7 +503,7 @@ export class Hooker extends StaticMethods {
      * @example
      * hooker.hookObject(window, "Function", {})
      */
-    hookObject<P extends object, K extends Extract<keyof P, string>,C extends Extract<P[K], AnyConstructorType>,F extends Extract<P[K], AnyFunctionType>>(parent: P, target: K, hookOption: ObjectHookOption<C,F>): boolean;
+    hookObject<P extends object, K extends Extract<keyof P, string>, C extends Extract<P[K], AnyConstructorType>, F extends Extract<P[K], AnyFunctionType>>(parent: P, target: K, hookOption: ObjectHookOption<C, F>): boolean;
     hookObject<T extends AnyConstructorType>(parent: object, target: string, hookOption: ObjectHookOption<T>): boolean
     hookObject(parent: any, objectName: string, hookOption: ObjectHookOption<AnyConstructorType>): boolean {
         try {
@@ -515,7 +559,7 @@ export class Hooker extends StaticMethods {
                         for (const hookOption of hookItems.option) {
                             hookOption.afterApply?.(argArray, thisArg, tempResult, target as AnyFunctionType);
                         }
-                    } catch (error:any) {
+                    } catch (error: any) {
                         if (error.stack) {
                             error.stack = filterErrorStack(this.originObjectReference, error.stack);
                         }
@@ -637,6 +681,17 @@ export class Hooker extends StaticMethods {
                         return tempResult.current;
                     }
                     return this.originObjectReference.Reflect.defineProperty(target, property, attributes);
+                },
+                setPrototypeOf: (target, v) => {
+                    if (v != null) {
+                        const originExecutable = this.getOriginExecutable(v);
+                        if (originExecutable && target === originExecutable) {
+                            const rawError = new this.originObjectReference.TypeError("Cyclic __proto__ value");
+                            rawError.stack = filterErrorStack(this.originObjectReference, rawError.stack ?? "");
+                            throw rawError;
+                        }
+                    }
+                    return this.originObjectReference.Reflect.setPrototypeOf(target, v);
                 },
             });
             const originDescriptor = this.originObjectReference.Reflect.getOwnPropertyDescriptor(parent, objectName) ?? {
