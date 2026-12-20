@@ -107,11 +107,11 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
-                get: (target, p) => {
+                get: (target, p, receiver) => {
                     if (p === this.HOOKED_TAG_SYMBOL) {
                         return originMethod;
                     }
-                    const result = this.originObjectReference.Reflect.get(target, p);
+                    const result = this.originObjectReference.Reflect.get(target, p, receiver);
                     //TODO 之后再测试
                     // if (p==="toString"&&result===this.originObjectReference.Function.toString) {
                     //     console.log("test call str!");
@@ -260,11 +260,11 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
-                get: (target, p) => {
+                get: (target, p, receiver) => {
                     if (p === this.HOOKED_TAG_SYMBOL) {
                         return originMethod;
                     }
-                    return this.originObjectReference.Reflect.get(target, p);
+                    return this.originObjectReference.Reflect.get(target, p, receiver);
                 },
                 setPrototypeOf: (target, v) => {
                     if (v != null) {
@@ -394,11 +394,11 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
-                get: (target, p) => {
+                get: (target, p, receiver) => {
                     if (p === this.HOOKED_TAG_SYMBOL) {
                         return originGetter;
                     }
-                    return this.originObjectReference.Reflect.get(target, p);
+                    return this.originObjectReference.Reflect.get(target, p, receiver);
                 },
                 setPrototypeOf: (target, v) => {
                     if (v != null) {
@@ -457,11 +457,11 @@ export class Hooker extends StaticMethods {
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
-                get: (target, p) => {
+                get: (target, p,receiver) => {
                     if (p === this.HOOKED_TAG_SYMBOL) {
                         return originSetter;
                     }
-                    return this.originObjectReference.Reflect.get(target, p);
+                    return this.originObjectReference.Reflect.get(target, p,receiver);
                 },
                 setPrototypeOf: (target, v) => {
                     if (v != null) {
