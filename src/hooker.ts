@@ -799,6 +799,10 @@ export class Hooker extends StaticMethods {
                     configurable: typedOptionAccessor.originDescriptor.configurable,
                     enumerable: typedOptionAccessor.originDescriptor.enumerable
                 });
+                if (successful) {
+                    typedOptionAccessor.originGetter && this.originObjectReference.Reflect.deleteProperty(typedOptionAccessor.originGetter, "toString")
+                    typedOptionAccessor.originSetter && this.originObjectReference.Reflect.deleteProperty(typedOptionAccessor.originSetter, "toString")
+                }
                 break;
             case "method":
                 const typedOptionMethod = option as MethodHookMapItem;
@@ -808,6 +812,9 @@ export class Hooker extends StaticMethods {
                     enumerable: typedOptionMethod.originDescriptor.enumerable,
                     writable: typedOptionMethod.originDescriptor.writable
                 });
+                if (successful) {
+                    typedOptionMethod.originMethod && this.originObjectReference.Reflect.deleteProperty(typedOptionMethod.originMethod, "toString")
+                }
                 break
             case "object":
                 const typedOptionObject = option as ObjectHookMapItem
@@ -817,6 +824,9 @@ export class Hooker extends StaticMethods {
                     configurable: typedOptionObject.originDescriptor.configurable,
                     enumerable: typedOptionObject.originDescriptor.enumerable
                 });
+                if (successful) {
+                    typedOptionObject.originObject && this.originObjectReference.Reflect.deleteProperty(typedOptionObject.originObject, "toString")
+                }
                 break
             default:
                 break;
