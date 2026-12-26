@@ -6,14 +6,14 @@ export class Hooker extends StaticMethods {
     private readonly hookedMethodMap: WeakMap<object, Map<string, MethodHookMapItem>> = new WeakMap();
     private readonly hookedAccessorMap: WeakMap<object, Map<string, AccessorHookMapItem>> = new WeakMap();
     private readonly hookedObjectMap: WeakMap<object, Map<string, ObjectHookMapItem>> = new WeakMap();
-    private readonly HOOKED_TAG_SYMBOL: symbol
     private readonly enableBypassDefault: boolean;
     private readonly originObjectReference: typeof OriginObjects;
+    private HOOKED_TAG_SYM: symbol | string
     constructor(option?: HookerConstruct) {
         super(option);
         this.originObjectReference = option?.originReference ?? OriginObjects;
         this.enableBypassDefault = option?.enableBypassDefault ?? true;
-        this.HOOKED_TAG_SYMBOL = option?.internalTagSymbol ?? Symbol();
+        this.HOOKED_TAG_SYM = option?.internalHookTag ?? Symbol();
     }
     /**
      * 对指定的同步方法执行hook
@@ -102,13 +102,13 @@ export class Hooker extends StaticMethods {
                     return tempResult.current;
                 },
                 has: (target, p) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return true;
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
                 get: (target, p, receiver) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return originMethod;
                     }
                     const result = this.originObjectReference.Reflect.get(target, p, receiver);
@@ -255,13 +255,13 @@ export class Hooker extends StaticMethods {
                     })
                 },
                 has: (target, p) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return true;
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
                 get: (target, p, receiver) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return originMethod;
                     }
                     return this.originObjectReference.Reflect.get(target, p, receiver);
@@ -389,13 +389,13 @@ export class Hooker extends StaticMethods {
                     return tempResult.current;
                 },
                 has: (target, p) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return true;
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
                 get: (target, p, receiver) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return originGetter;
                     }
                     return this.originObjectReference.Reflect.get(target, p, receiver);
@@ -452,16 +452,16 @@ export class Hooker extends StaticMethods {
                     return
                 },
                 has: (target, p) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return true;
                     }
                     return this.originObjectReference.Reflect.has(target, p);
                 },
-                get: (target, p,receiver) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                get: (target, p, receiver) => {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return originSetter;
                     }
-                    return this.originObjectReference.Reflect.get(target, p,receiver);
+                    return this.originObjectReference.Reflect.get(target, p, receiver);
                 },
                 setPrototypeOf: (target, v) => {
                     if (v != null) {
@@ -568,7 +568,7 @@ export class Hooker extends StaticMethods {
                     return tempResult.current;
                 },
                 get: (target, p, receiver) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return originObject;
                     }
                     const hookItems = this.getHookItem("object", parent, objectName);
@@ -583,7 +583,7 @@ export class Hooker extends StaticMethods {
                     return tempResult.current;
                 },
                 has: (target, p) => {
-                    if (p === this.HOOKED_TAG_SYMBOL) {
+                    if (p === this.HOOKED_TAG_SYM) {
                         return true;
                     }
                     const hookItems = this.getHookItem("object", parent, objectName);
@@ -837,8 +837,15 @@ export class Hooker extends StaticMethods {
         this.originObjectReference.Reflect.apply(this.originObjectReference.Map.delete, parentHookList, [targetName]);
         return true
     }
-    private getOriginExecutable(target: Function | object) {
-        return this.originObjectReference.Reflect.get(target, this.HOOKED_TAG_SYMBOL) ?? null;
+    /**
+     * 传入被hook的对象并返回其原始对象 如果传入对象未被hook则返回null
+     * @param target 目标对象
+     * @returns 原始对象或null
+     * @example
+     * hooker.ensureOriginExecutable(window.alert)
+     */
+    getOriginExecutable<T = any>(target: Function | object): T | null {
+        return this.originObjectReference.Reflect.get(target, this.HOOKED_TAG_SYM) ?? null;
     }
     /**
      * 传入被hook的对象并返回其原始对象 如果传入对象未被hook则将其原路返回
@@ -848,7 +855,7 @@ export class Hooker extends StaticMethods {
      * hooker.ensureOriginExecutable(window.alert)
      */
     ensureOriginExecutable<T>(target: Function | object): T {
-        return this.originObjectReference.Reflect.get(target, this.HOOKED_TAG_SYMBOL) ?? target;
+        return this.originObjectReference.Reflect.get(target, this.HOOKED_TAG_SYM) ?? target;
     }
     private getHookItem(type: "method", parent: object, name: string): MethodHookMapItem | null
     private getHookItem(type: "object", parent: object, name: string): ObjectHookMapItem | null
@@ -902,7 +909,7 @@ export class Hooker extends StaticMethods {
      */
     isHooked(target: any) {
         if (!target) return false;
-        return this.originObjectReference.Reflect.has(target, this.HOOKED_TAG_SYMBOL);
+        return this.originObjectReference.Reflect.has(target, this.HOOKED_TAG_SYM);
     }
     /**
      * 检查指定id的hook是否已挂载到指定属性上
@@ -943,7 +950,7 @@ export class Hooker extends StaticMethods {
      * @readonly
      */
     get internalSymbol() {
-        return this.HOOKED_TAG_SYMBOL
+        return this.HOOKED_TAG_SYM
     }
     /**
      * Hooker实例内引用的原生对象 可用于调用
@@ -951,5 +958,8 @@ export class Hooker extends StaticMethods {
      */
     get originReference() {
         return this.originObjectReference
+    }
+    updateInternalSymbol(symbol: symbol | string) {
+        this.HOOKED_TAG_SYM = symbol
     }
 }

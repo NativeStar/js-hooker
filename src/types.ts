@@ -22,9 +22,10 @@ export interface HookerConstruct {
      */
     enableBypassDefault?: boolean
     /**
-     * 设置hook标记用内部symbol 如果同时存在多个hooker实例则建议均使用一个symbol减少可能的异常
+     * 设置hook标记用内部符号 如果同时存在多个hooker实例则建议均使用一个标记减少可能的异常
+     * 建议使用Symbol避免冲突 如有特殊情况不方便使用Symbol则可使用string备用
      */
-    internalTagSymbol?: symbol
+    internalHookTag?: symbol|string
 }
 export interface MethodHookOption<F extends AnyFunctionType, R = ReturnType<F>> {
     /**
@@ -65,7 +66,7 @@ export interface MethodHookOption<F extends AnyFunctionType, R = ReturnType<F>> 
      * @param thisArg 方法执行时的this指向
      * @param originMethod 原始方法 可调用(部分方法执行时注意this指向)
      */
-    onInvokingError?: (args: Parameters<F>, throwAbortController: AbortController, tempError: TempHookResultWrapper<unknown>, tempResult:TempHookResultWrapper<R>,thisArg: ThisParameterType<F>, originMethod: F) => void
+    onInvokingError?: (args: Parameters<F>, throwAbortController: AbortController, tempError: TempHookResultWrapper<unknown>, tempResult: TempHookResultWrapper<R>, thisArg: ThisParameterType<F>, originMethod: F) => void
 }
 export interface AccessorHookOption<P extends object, K extends keyof P> {
     /**
@@ -116,7 +117,7 @@ export interface AccessorHookMapItem<T = any> {
     originDescriptor: TypedPropertyDescriptor<any>
     option: AccessorHookOption<any, any>[];
 }
-export interface ObjectHookOption<C extends AnyConstructorType = AnyConstructorType,F extends AnyFunctionType = AnyFunctionType> {
+export interface ObjectHookOption<C extends AnyConstructorType = AnyConstructorType, F extends AnyFunctionType = AnyFunctionType> {
     /**
      * 唯一标识 如无需unhook或检查hook状态可忽略
      */
@@ -190,7 +191,7 @@ export interface ObjectHookOption<C extends AnyConstructorType = AnyConstructorT
      * @param tempResult 可修改的临时返回值 注意这里的返回值设置仅在中断执行时生效
      * @param originMethod 原始对象
      */
-    beforeApply?: (args: Parameters<F>, abortController: AbortController,thisArg:ThisParameterType<F>, tempResult: TempHookResultWrapper<ReturnType<F>>, originMethod: F) => void;
+    beforeApply?: (args: Parameters<F>, abortController: AbortController, thisArg: ThisParameterType<F>, tempResult: TempHookResultWrapper<ReturnType<F>>, originMethod: F) => void;
     /**
      * 对象调用后触发
      * @param args 调用时传入的参数 此时修改参数已基本无意义
@@ -198,12 +199,12 @@ export interface ObjectHookOption<C extends AnyConstructorType = AnyConstructorT
      * @param tempResult 可供修改的返回值
      * @param originMethod 原始对象
      */
-    afterApply?: (args: Parameters<F>,thisArg:ThisParameterType<F>,tempResult: TempHookResultWrapper<ReturnType<F>>, originMethod: F) => void;
+    afterApply?: (args: Parameters<F>, thisArg: ThisParameterType<F>, tempResult: TempHookResultWrapper<ReturnType<F>>, originMethod: F) => void;
 }
-export interface ObjectHookMapItem<C extends AnyConstructorType = AnyConstructorType,F extends AnyFunctionType = AnyFunctionType> {
-    originObject: C|F;
+export interface ObjectHookMapItem<C extends AnyConstructorType = AnyConstructorType, F extends AnyFunctionType = AnyFunctionType> {
+    originObject: C | F;
     originParent: object;
     objectName: string
-    option: ObjectHookOption<C,F>[];
+    option: ObjectHookOption<C, F>[];
     originDescriptor: TypedPropertyDescriptor<any>
 }
