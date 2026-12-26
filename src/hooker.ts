@@ -449,6 +449,9 @@ export class Hooker extends StaticMethods {
                         }
                         throw error;
                     }
+                    for (const currentHookOption of hookItem.option) {
+                        currentHookOption.afterSetterInvoke?.(arg[0], thisArg);
+                    }
                     return
                 },
                 has: (target, p) => {

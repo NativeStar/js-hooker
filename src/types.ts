@@ -25,7 +25,7 @@ export interface HookerConstruct {
      * 设置hook标记用内部符号 如果同时存在多个hooker实例则建议均使用一个标记减少可能的异常
      * 建议使用Symbol避免冲突 如有特殊情况不方便使用Symbol则可使用string备用
      */
-    internalHookTag?: symbol|string
+    internalHookTag?: symbol | string
 }
 export interface MethodHookOption<F extends AnyFunctionType, R = ReturnType<F>> {
     /**
@@ -103,6 +103,12 @@ export interface AccessorHookOption<P extends object, K extends keyof P> {
      * @param thisArg 方法执行时的this指向
      */
     beforeSetterInvoke?: (arg: P[K], abortController: AbortController, thisArg: P) => void;
+    /**
+     * 在setter方法执行后触发
+     * @param arg 方法执行时传入的参数
+     * @param thisArg 方法执行时的this指向
+     */
+    afterSetterInvoke?: (arg: P[K], thisArg: P) => void;
 }
 export interface MethodHookMapItem {
     originMethod: AnyFunctionType;
