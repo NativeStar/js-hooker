@@ -59,7 +59,7 @@ originReference:设置默认方法引用 仅建议在需要多个Hooker实例时
 
 enableBypassDefault:是否默认启用绕过hook检测
 
-internalTagSymbol:设置用于判断方法hook的内部symbol 仅建议在需要多个Hooker实例时使用
+internalHookTag:设置用于判断方法hook的内部symbol或string 仅建议在需要多个Hooker实例时使用
 #### Hooker.getOriginReference() (静态方法)
 获取目前的原始方法引用快照 用于创建新Hooker实例时使用 亦可留作脚本自用
 #### hookMethod(parent, methodName, hookOption)

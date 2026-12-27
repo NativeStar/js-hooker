@@ -59,7 +59,7 @@ originReference: Sets the default method references. Only recommended when multi
 
 enableBypassDefault: Whether to enable hook detection bypass by default.
 
-internalTagSymbol: Sets the internal symbol used to identify hooked methods. Only recommended when multiple Hooker instances are needed.
+internalHookTag: Sets the internal symbol or string used to identify hooked methods. Only recommended when multiple Hooker instances are needed.
 #### Hooker.getOriginReference() (static method)
 Gets a snapshot of the current original method references. It can be used when creating new Hooker instances, or kept for your own script usage.
 #### hookMethod(parent, methodName, hookOption)
