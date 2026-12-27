@@ -139,6 +139,12 @@ arg:方法执行时传入的参数 可以进行修改
 abortController:中断执行控制器 调用abort将中断方法执行
 
 thisArg:方法执行时的this指向
+
+- afterSetterInvoke?: (arg, thisArg)
+
+arg:方法执行时传入的参数 此时修改参数已基本无意义
+
+thisArg:方法执行时的this指向
 #### hookObject(parent,objectName,hookOption)
 对指定的可实例化对象执行hook
 

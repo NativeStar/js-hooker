@@ -139,6 +139,12 @@ arg: Argument passed during method execution. It can be modified.
 abortController: Execution abort controller. Calling abort will abort method execution.
 
 thisArg: The this value during method execution.
+
+- afterSetterInvoke?: (arg, thisArg)
+
+arg:Argument passed during method execution.
+
+thisArg:The this value during method execution.
 #### hookObject(parent,objectName,hookOption)
 Hooks the specified instantiable object.
 
